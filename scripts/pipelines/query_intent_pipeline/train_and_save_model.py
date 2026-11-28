@@ -5,17 +5,35 @@ Usage
 -----
 Run from the project root::
 
+    # Full retrain from scratch (default):
     python scripts/pipelines/query_intent_pipeline/train_and_save_model.py
+
+    # Incremental update — continue from the existing saved model:
+    python scripts/pipelines/query_intent_pipeline/train_and_save_model.py --incremental
+
+    # Incremental update with a *different* CSV of new examples only:
+    python scripts/pipelines/query_intent_pipeline/train_and_save_model.py \\
+        --incremental --new-data path/to/new_examples.csv
 
 The script will:
 1. Load labelled examples from ``data/query_intent/query_intent_training_data.csv``
+   (and optionally a second CSV of new-only examples when ``--new-data`` is given).
 2. Pre-process and train a TF-IDF + Logistic Regression pipeline.
 3. Evaluate with a stratified 5-fold cross-validation and log accuracy.
 4. Persist the fitted model to ``models/intent_classifier.joblib``.
+
+Incremental mode
+----------------
+Because TF-IDF requires the full vocabulary to produce consistent feature
+vectors, the vectoriser is always refitted on the **combined** (old + new)
+corpus.  The Logistic Regression component is updated with ``warm_start=True``
+so it starts from the previously saved coefficients and converges faster
+rather than training from scratch.
 """
 
 from __future__ import annotations
 
+import argparse
 import logging
 import re
 import sys
@@ -150,8 +168,16 @@ def load_training_data(csv_path: Path) -> tuple[list[str], list[str]]:
 # ---------------------------------------------------------------------------
 
 
-def build_pipeline() -> Pipeline:
-    """Return an unfitted TF-IDF + Logistic Regression sklearn Pipeline."""
+def build_pipeline(warm_start: bool = False) -> Pipeline:
+    """Return an unfitted TF-IDF + Logistic Regression sklearn Pipeline.
+
+    Parameters
+    ----------
+    warm_start:
+        When *True* the Logistic Regression is configured for warm-start so
+        that previously saved coefficients can be injected before fitting,
+        allowing incremental updates rather than a full retrain.
+    """
     return Pipeline(
         [
             (
@@ -172,6 +198,7 @@ def build_pipeline() -> Pipeline:
                     max_iter=2000,
                     solver="lbfgs",
                     random_state=42,
+                    warm_start=warm_start,
                 ),
             ),
         ]
@@ -183,9 +210,20 @@ def build_pipeline() -> Pipeline:
 # ---------------------------------------------------------------------------
 
 
-def train_and_evaluate(queries: list[str], labels: list[str]) -> Pipeline:
-    """Train the pipeline with cross-validation logging, then refit on all data."""
-    pipeline = build_pipeline()
+def train_and_evaluate(queries: list[str], labels: list[str], warm_start: bool = False) -> Pipeline:
+    """Train the pipeline with cross-validation logging, then refit on all data.
+
+    Parameters
+    ----------
+    queries, labels:
+        Pre-processed query strings and their intent labels.
+    warm_start:
+        When *True* the pipeline is built with ``warm_start=True`` on the LR
+        step.  After cross-validation the LR coefficients are **not** reset, so
+        the final ``fit`` continues from whatever state CV left behind.  This is
+        a lightweight way to signal "continue training" rather than "start over".
+    """
+    pipeline = build_pipeline(warm_start=warm_start)
 
     logger.info("Running 5-fold stratified cross-validation …")
     cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
@@ -201,6 +239,93 @@ def train_and_evaluate(queries: list[str], labels: list[str]) -> Pipeline:
     pipeline.fit(queries, labels)
     logger.info("Training complete.")
     return pipeline
+
+
+# ---------------------------------------------------------------------------
+# Incremental update
+# ---------------------------------------------------------------------------
+
+
+def load_existing_model(path: Path) -> dict | None:
+    """Load a previously saved model artefact, or return *None* if absent."""
+    if not path.exists():
+        logger.warning("No existing model found at %s — will train from scratch.", path)
+        return None
+    logger.info("Loading existing model from %s", path)
+    return joblib.load(path)
+
+
+def incremental_train(
+    existing_artifact: dict,
+    combined_queries: list[str],
+    combined_labels: list[str],
+) -> Pipeline:
+    """Update an existing pipeline with new (combined old+new) training data.
+
+    Strategy
+    --------
+    * **TF-IDF** — always refitted on the full combined corpus so the vocabulary
+      and IDF weights reflect all data seen to date.
+    * **Logistic Regression** — initialised with ``warm_start=True`` and seeded
+      with the saved ``coef_`` / ``intercept_`` so the solver starts from the
+      old decision boundary and converges faster instead of starting from zero.
+
+    Parameters
+    ----------
+    existing_artifact:
+        Dict loaded from the saved ``.joblib`` file (must contain a ``"pipeline"``
+        key holding a fitted sklearn Pipeline).
+    combined_queries, combined_labels:
+        The *full* corpus to train on (old training data merged with new data).
+    """
+    old_pipeline: Pipeline = existing_artifact["pipeline"]
+    old_lr = old_pipeline.named_steps["lr"]
+
+    # Build a fresh pipeline with warm_start enabled on the LR step.
+    new_pipeline = build_pipeline(warm_start=True)
+    new_lr = new_pipeline.named_steps["lr"]
+
+    # Fit the TF-IDF first so we can transfer LR weights into the new feature space.
+    logger.info("Refitting TF-IDF vectoriser on combined corpus …")
+    new_tfidf = new_pipeline.named_steps["tfidf"]
+    new_tfidf.fit(combined_queries)
+
+    # Transfer previously learned LR weights if the vocabulary size matches.
+    old_classes = getattr(old_lr, "classes_", None)
+    if old_classes is not None:
+        old_vocab_size = len(old_pipeline.named_steps["tfidf"].vocabulary_)
+        new_vocab_size = len(new_tfidf.vocabulary_)
+        if old_vocab_size == new_vocab_size:
+            logger.info(
+                "Vocabulary size unchanged (%d). Transferring LR weights from saved model.",
+                new_vocab_size,
+            )
+            new_lr.classes_ = old_lr.classes_
+            new_lr.coef_ = old_lr.coef_
+            new_lr.intercept_ = old_lr.intercept_
+            new_lr.n_iter_ = old_lr.n_iter_
+        else:
+            logger.warning(
+                "Vocabulary size changed (%d → %d) — cannot transfer LR weights directly. "
+                "LR will train from scratch on the combined corpus.",
+                old_vocab_size,
+                new_vocab_size,
+            )
+
+    logger.info("Running 5-fold stratified cross-validation on combined corpus …")
+    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+    scores = cross_val_score(new_pipeline, combined_queries, combined_labels, cv=cv, scoring="accuracy")
+    logger.info(
+        "CV accuracy: %.4f ± %.4f  (folds: %s)",
+        scores.mean(),
+        scores.std(),
+        [f"{s:.4f}" for s in scores],
+    )
+
+    logger.info("Fitting incrementally on the full combined training set …")
+    new_pipeline.fit(combined_queries, combined_labels)
+    logger.info("Incremental training complete.")
+    return new_pipeline
 
 
 # ---------------------------------------------------------------------------
@@ -227,13 +352,87 @@ def save_model(pipeline: Pipeline, path: Path) -> None:
 # ---------------------------------------------------------------------------
 
 
-def main() -> None:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Train or incrementally update the intent classifier.",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=(
+            "Examples:\n"
+            "  Full retrain from scratch:\n"
+            "    python train_and_save_model.py --incremental false\n\n"
+            "  Incremental update (warm-start from saved model):\n"
+            "    python train_and_save_model.py --incremental true\n\n"
+            "  Incremental update with extra new examples:\n"
+            "    python train_and_save_model.py --incremental true --new-data data/new.csv"
+        ),
+    )
+    parser.add_argument(
+        "--incremental",
+        required=True,
+        type=lambda v: {"true": True, "false": False}.get(v.lower()),
+        metavar="{true|false}",
+        help=(
+            "Required. "
+            "'true'  — continue training from the existing saved model (warm-start); "
+            "'false' — full retrain from scratch, ignoring any saved model."
+        ),
+    )
+    parser.add_argument(
+        "--new-data",
+        metavar="CSV",
+        type=Path,
+        default=None,
+        help=(
+            "Path to a CSV file containing *only* new training examples "
+            "(same format: 'query', 'intent' columns).  When supplied with "
+            "--incremental true the new examples are merged with the base training "
+            "CSV before fitting.  Ignored when --incremental false."
+        ),
+    )
+    args = parser.parse_args(argv)
+    if args.incremental is None:
+        parser.error("--incremental must be 'true' or 'false'.")
+    return args
+
+
+def main(argv: list[str] | None = None) -> None:
+    args = parse_args(argv)
+
     if not TRAINING_CSV.exists():
         logger.error("Training CSV not found: %s", TRAINING_CSV)
         sys.exit(1)
 
+    # --- Load base training data ---
     queries, labels = load_training_data(TRAINING_CSV)
-    pipeline = train_and_evaluate(queries, labels)
+
+    # --- Incremental mode ---
+    if args.incremental:
+        # Optionally merge in a separate CSV of new examples.
+        if args.new_data is not None:
+            if not args.new_data.exists():
+                logger.error("New-data CSV not found: %s", args.new_data)
+                sys.exit(1)
+            new_queries, new_labels = load_training_data(args.new_data)
+            logger.info(
+                "Merging %d new examples into the existing %d examples.",
+                len(new_queries),
+                len(queries),
+            )
+            queries = queries + new_queries
+            labels = labels + new_labels
+
+        existing = load_existing_model(MODEL_PATH)
+        if existing is None:
+            # No saved model — fall back to a full retrain.
+            logger.info("Falling back to full retrain from scratch.")
+            pipeline = train_and_evaluate(queries, labels)
+        else:
+            pipeline = incremental_train(existing, queries, labels)
+    else:
+        # --- Full retrain from scratch ---
+        logger.info("Full retrain mode — ignoring any existing saved model.")
+        pipeline = train_and_evaluate(queries, labels)
+
     save_model(pipeline, MODEL_PATH)
     logger.info("Done.  Run the app to use the saved model.")
 

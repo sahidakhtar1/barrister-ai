@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from barrister_ai.intent.classifier import (
+from barrister_ai.query_processing.classifier import (
     IntentClassifier,
     classify_intent,
     INTENT_CASE_SUMMARISATION,

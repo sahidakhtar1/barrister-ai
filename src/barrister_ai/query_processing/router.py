@@ -16,7 +16,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from barrister_ai.intent.classifier import (
+from barrister_ai.query_processing.classifier import (
     classify_intent,
     INTENT_CASE_SUMMARISATION,
     INTENT_CITATION_VALIDATION,

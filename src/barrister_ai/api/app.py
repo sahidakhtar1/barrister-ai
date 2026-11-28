@@ -24,7 +24,7 @@ from pydantic import BaseModel
 import uvicorn
 
 from barrister_ai.config import VERSION
-from barrister_ai.intent.router import route_query
+from barrister_ai.query_processing.router import route_query
 
 QueryProcessor = Callable[[str], dict[str, Any]]
 
