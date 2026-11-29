@@ -1,0 +1,17 @@
+{
+  "milestone": "M13.1",
+  "total_queries": 50,
+  "total_domains": 5,
+  "queries_per_domain": {
+    "cheque_bounce": 10,
+    "consumer_dispute": 10,
+    "cyber_crime": 10,
+    "motor_accident": 10,
+    "criminal_law": 10
+  },
+  "unique_queries": 50,
+  "target_candidate_pairs": 1000,
+  "query_origin": "Manually designed evaluation queries",
+  "judgment_source": "Real Calcutta High Court dataset",
+  "relevance_labels": "Pending"
+}

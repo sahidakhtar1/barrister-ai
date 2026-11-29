@@ -1,0 +1,151 @@
+{
+  "milestone": "M13.10",
+  "project": "Barrister AI - Precedent Search",
+  "status": "Planned technical prototype completed",
+  "dataset": {
+    "Original judgment chunks": 200000,
+    "Original unique case IDs": 127068,
+    "Accepted Calcutta High Court chunks": 197354,
+    "Accepted case IDs": 124511,
+    "Quarantined chunks": 2646,
+    "Orphan chunks": 0,
+    "Indexed semantic vectors": 10000,
+    "Embedding dimensions": 384
+  },
+  "ann_recall_at_10": 0.9969999999999999,
+  "ann_speedup": 3.3240968081374955,
+  "evaluation_pairs": 1000,
+  "test_pairs": 200,
+  "model_metrics": {
+    "Traditional ML": {
+      "accuracy": 0.935,
+      "precision": 0.6923076923076923,
+      "recall": 0.5,
+      "f1": 0.5806451612903226,
+      "roc_auc": 0.9438339438339438,
+      "average_precision": 0.6051110521485628,
+      "confusion_matrix": [
+        [
+          178,
+          4
+        ],
+        [
+          9,
+          9
+        ]
+      ]
+    },
+    "Semantic Transformer": {
+      "accuracy": 0.77,
+      "precision": 0.20833333333333334,
+      "recall": 0.5555555555555556,
+      "f1": 0.30303030303030304,
+      "roc_auc": 0.7735042735042736,
+      "average_precision": 0.3045466545531157,
+      "confusion_matrix": [
+        [
+          144,
+          38
+        ],
+        [
+          8,
+          10
+        ]
+      ]
+    },
+    "Hybrid": {
+      "accuracy": 0.895,
+      "precision": 0.45161290322580644,
+      "recall": 0.7777777777777778,
+      "f1": 0.5714285714285714,
+      "roc_auc": 0.9371184371184371,
+      "average_precision": 0.5091109518476316,
+      "confusion_matrix": [
+        [
+          165,
+          17
+        ],
+        [
+          4,
+          14
+        ]
+      ]
+    },
+    "Cross-Encoder": {
+      "accuracy": 0.94,
+      "precision": 0.875,
+      "recall": 0.3888888888888889,
+      "f1": 0.5384615384615384,
+      "roc_auc": 0.8797313797313797,
+      "average_precision": 0.5180525588202534,
+      "confusion_matrix": [
+        [
+          181,
+          1
+        ],
+        [
+          11,
+          7
+        ]
+      ]
+    },
+    "Hybrid + Cross-Encoder": {
+      "accuracy": 0.885,
+      "precision": 0.42424242424242425,
+      "recall": 0.7777777777777778,
+      "f1": 0.5490196078431373,
+      "roc_auc": 0.9398656898656899,
+      "average_precision": 0.595389617449261,
+      "confusion_matrix": [
+        [
+          163,
+          19
+        ],
+        [
+          4,
+          14
+        ]
+      ]
+    }
+  },
+  "rag_metrics": {
+    "milestone": "M13.8",
+    "model": "gemini-3.5-flash-lite",
+    "evaluation_type": "Offline fixed-candidate RAG evaluation",
+    "retrieval_configuration": "M13.6 hybrid score fusion",
+    "expected_queries": 10,
+    "evaluated_queries": 10,
+    "complete": true,
+    "faithfulness": 0.6666666666666666,
+    "answer_relevance": 0.48,
+    "context_precision_at_5": 0.24,
+    "context_recall_at_5": 0.8166666666666668,
+    "source_reference_validity": 1.0,
+    "abstention_appropriateness": 0.7,
+    "average_generation_latency_ms": 1699.2450000000001,
+    "total_generation_tokens": 51873,
+    "human_verified": false,
+    "judge_independent_of_generator": false,
+    "elapsed_seconds": 91.44
+  },
+  "charts_generated": 12,
+  "human_validation_completed": false,
+  "team_integration_completed": false,
+  "production_ready": false,
+  "report": "C:\\Users\\hp\\BarristerAI_Capstone\\reports\\BARRISTER_AI_CAPSTONE_REPORT.md",
+  "limitations": [
+    "AI-generated relevance labels lack independent human verification.",
+    "Only 18 positive examples exist in the held-out test set.",
+    "The dataset is heavily imbalanced.",
+    "Semantic indexing covers only 10,000 selected chunks.",
+    "General-purpose transformers are not fine-tuned for Indian law.",
+    "Model token limits can truncate legal reasoning.",
+    "Citation and source URL fields are missing in the supplied dataset.",
+    "Original judgment provenance and legal authority require verification.",
+    "Offline retrieval experiments do not measure full-corpus recall.",
+    "Gemini evaluates its own generated answers.",
+    "Live retrieval latency requires optimization.",
+    "The standalone UI is not integrated with other team modules.",
+    "The prototype is not a substitute for professional legal advice."
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "milestone": "M13.3",
+  "model": "gemini-3.5-flash-lite",
+  "total_pairs": 1000,
+  "assessed_pairs": 1000,
+  "relevant": 121,
+  "not_relevant": 879,
+  "uncertain": 0,
+  "pending_pairs": 0,
+  "low_confidence": 0,
+  "human_verified": 0,
+  "failed_batches": 0,
+  "label_status": "Provisional AI-generated labels",
+  "elapsed_seconds": 643.29
+}

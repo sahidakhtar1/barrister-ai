@@ -1,0 +1,23 @@
+{
+  "milestone": "M13.2",
+  "total_queries": 50,
+  "total_pairs": 1000,
+  "unique_cases": 741,
+  "unique_chunks": 802,
+  "candidate_sources": {
+    "semantic": 400,
+    "keyword": 400,
+    "random": 200
+  },
+  "pairs_per_domain": {
+    "cheque_bounce": 200,
+    "consumer_dispute": 200,
+    "cyber_crime": 200,
+    "motor_accident": 200,
+    "criminal_law": 200
+  },
+  "keyword_timeout_count": 0,
+  "queries_with_keyword_timeouts": [],
+  "labelled_pairs": 0,
+  "elapsed_seconds": 37.5
+}

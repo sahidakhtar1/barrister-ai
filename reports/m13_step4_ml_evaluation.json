@@ -1,0 +1,79 @@
+{
+  "milestone": "M13.4",
+  "dataset": "Real Calcutta High Court judgment extracts",
+  "label_source": "Provisional Gemini relevance labels",
+  "human_verified_labels": 0,
+  "model": "TF-IDF similarity + Logistic Regression",
+  "class_weight": "balanced",
+  "features": [
+    "tfidf_cosine_similarity",
+    "query_term_coverage",
+    "log_shared_terms"
+  ],
+  "vocabulary_size": 17629,
+  "dataset_split": {
+    "train": {
+      "pairs": 434,
+      "queries": 30,
+      "unique_cases": 386,
+      "relevant": 48,
+      "not_relevant": 386
+    },
+    "validation": {
+      "pairs": 169,
+      "queries": 10,
+      "unique_cases": 167,
+      "relevant": 10,
+      "not_relevant": 159
+    },
+    "test": {
+      "pairs": 200,
+      "queries": 10,
+      "unique_cases": 188,
+      "relevant": 18,
+      "not_relevant": 182
+    },
+    "excluded_for_case_overlap": 197,
+    "case_overlap": 0,
+    "query_overlap": 0
+  },
+  "classification_threshold": 0.9099999999999999,
+  "threshold_selection": "Validation F1",
+  "test_metrics": {
+    "accuracy": 0.935,
+    "precision": 0.6923076923076923,
+    "recall": 0.5,
+    "f1": 0.5806451612903226,
+    "roc_auc": 0.9438339438339438,
+    "average_precision": 0.6051110521485628,
+    "confusion_matrix": [
+      [
+        178,
+        4
+      ],
+      [
+        9,
+        9
+      ]
+    ]
+  },
+  "majority_class_baseline": {
+    "accuracy": 0.91,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "roc_auc": 0.5,
+    "average_precision": 0.09,
+    "confusion_matrix": [
+      [
+        182,
+        0
+      ],
+      [
+        18,
+        0
+      ]
+    ]
+  },
+  "elapsed_seconds": 4.2
+}
