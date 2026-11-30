@@ -7,8 +7,8 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from barrister_ai.intent.router import IntentRouter, route_query
-from barrister_ai.intent.classifier import (
+from barrister_ai.query_processing.router import IntentRouter, route_query
+from barrister_ai.query_processing.classifier import (
     INTENT_CASE_SUMMARISATION,
     INTENT_CITATION_VALIDATION,
     INTENT_PRECEDENT_SEARCH,
@@ -120,6 +120,6 @@ class TestRouteQueryConvenienceFunction:
         assert "answer" in result
 
     def test_intent_is_valid(self) -> None:
-        from barrister_ai.intent.classifier import ALL_INTENTS
+        from barrister_ai.query_processing.classifier import ALL_INTENTS
         result = route_query("find precedents for cheque bounce Section 138 NI Act")
         assert result["intent"] in ALL_INTENTS
