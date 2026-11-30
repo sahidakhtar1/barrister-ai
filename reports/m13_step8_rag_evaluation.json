@@ -1,0 +1,20 @@
+{
+  "milestone": "M13.8",
+  "model": "gemini-3.5-flash-lite",
+  "evaluation_type": "Offline fixed-candidate RAG evaluation",
+  "retrieval_configuration": "M13.6 hybrid score fusion",
+  "expected_queries": 10,
+  "evaluated_queries": 10,
+  "complete": true,
+  "faithfulness": 0.6666666666666666,
+  "answer_relevance": 0.48,
+  "context_precision_at_5": 0.24,
+  "context_recall_at_5": 0.8166666666666668,
+  "source_reference_validity": 1.0,
+  "abstention_appropriateness": 0.7,
+  "average_generation_latency_ms": 1699.2450000000001,
+  "total_generation_tokens": 51873,
+  "human_verified": false,
+  "judge_independent_of_generator": false,
+  "elapsed_seconds": 91.44
+}

@@ -1,0 +1,30 @@
+{
+  "technology": "FAISS",
+  "faiss_version": "1.16.0",
+  "index_type": "IndexHNSWFlat",
+  "vector_count": 10000,
+  "dimensions": 384,
+  "similarity": "cosine via normalized inner product",
+  "hnsw_m": 32,
+  "ef_construction": 100,
+  "ef_search": 128,
+  "build_seconds": 2.13,
+  "index_size_mb": 17.24,
+  "benchmark_queries": 100,
+  "benchmark_type": "stored-vector queries",
+  "ann_recall_at_10": 0.9969999999999999,
+  "ann_batch_latency_ms": 28.5085,
+  "exact_batch_latency_ms": 94.7668,
+  "ann_mean_ms_per_query": 0.2851,
+  "exact_mean_ms_per_query": 0.9477,
+  "self_matches": 100,
+  "metadata_sha256": "666033f8c6894d1038d91b7239861854ac2bf2287aa2db3f7f68d0a5c95b15d4",
+  "checks": {
+    "vector_count_correct": true,
+    "dimensions_correct": true,
+    "hnsw_index_created": true,
+    "index_persistence_verified": true,
+    "ann_recall_target_met": true
+  },
+  "all_checks_passed": true
+}

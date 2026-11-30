@@ -1,0 +1,12 @@
+{
+  "processed": 200000,
+  "accepted": 197354,
+  "quarantined": 2646,
+  "Missing court": 2641,
+  "court_normalized": 1300,
+  "Non-Calcutta court": 5,
+  "database_judgments": 124511,
+  "database_judgment_chunks": 197354,
+  "database_quarantined_chunks": 2646,
+  "orphan_chunks": 0
+}

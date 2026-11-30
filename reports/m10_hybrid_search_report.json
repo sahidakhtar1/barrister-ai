@@ -1,0 +1,317 @@
+{
+  "technology": "PostgreSQL + FAISS HNSW",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "reranker_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+  "fusion_algorithm": "RRF",
+  "rrf_k": 60,
+  "checks": {
+    "keyword_search_executed": true,
+    "semantic_search_executed": true,
+    "hybrid_fusion_executed": true,
+    "reranking_executed": true,
+    "distinct_cases_returned": true
+  },
+  "all_checks_passed": true,
+  "tests": [
+    {
+      "query": "Cheque dishonour under Section 138 of Negotiable Instruments Act",
+      "keyword_candidates": 50,
+      "semantic_candidates": 50,
+      "fused_candidates": 100,
+      "reranked_candidates": 20,
+      "latency_ms": 196081.45,
+      "results": [
+        {
+          "chunk_id": "WBCHCA0061952019_000",
+          "rrf_score": 0.015873015873015872,
+          "sources": [
+            "semantic"
+          ],
+          "semantic_score": 0.4494447112083435,
+          "case_id": "WBCHCA0061952019",
+          "section_type": "conclusion",
+          "title": "CRA/85/2019 of SRIKANTA DAS Vs NANIGOPAL DUTTA & ANR",
+          "court": "Calcutta High Court",
+          "year": 2023,
+          "case_number": "85 of 2019",
+          "citation": null,
+          "decision_date": "2023-01-31 00:00:00",
+          "source_url": null,
+          "reranker_score": 5.503730773925781
+        },
+        {
+          "chunk_id": "WBCHCA0483512023_000",
+          "rrf_score": 0.01639344262295082,
+          "sources": [
+            "semantic"
+          ],
+          "semantic_score": 0.46753472089767456,
+          "case_id": "WBCHCA0483512023",
+          "section_type": "body",
+          "title": "CRR/3861/2023 of KOUSHIK DAS @ KAUSHIK DAS Vs AVIJIT KUMAR MONDAL",
+          "court": "Calcutta High Court",
+          "year": 2023,
+          "case_number": null,
+          "citation": null,
+          "decision_date": "2023-11-16 00:00:00",
+          "source_url": null,
+          "reranker_score": 1.621343731880188
+        },
+        {
+          "chunk_id": "WBCHCA0115862016_000",
+          "rrf_score": 0.015384615384615385,
+          "sources": [
+            "semantic"
+          ],
+          "semantic_score": 0.4443514347076416,
+          "case_id": "WBCHCA0115862016",
+          "section_type": "body",
+          "title": "CRR/674/2016 of KABITA PATRA Vs SAHADEV PATRA",
+          "court": "Calcutta High Court",
+          "year": 2023,
+          "case_number": "430 of 2006",
+          "citation": null,
+          "decision_date": "2023-02-17 00:00:00",
+          "source_url": null,
+          "reranker_score": 0.6818627119064331
+        },
+        {
+          "chunk_id": "WBCHCA0125112023_000",
+          "rrf_score": 0.015151515151515152,
+          "sources": [
+            "semantic"
+          ],
+          "semantic_score": 0.4433244466781616,
+          "case_id": "WBCHCA0125112023",
+          "section_type": "body",
+          "title": "WPA/6388/2023 of FOOD CORPORATION OF INDIA Vs UNION OF INDIA AND ORS.",
+          "court": "Calcutta High Court",
+          "year": 2023,
+          "case_number": "1491 of 1997",
+          "citation": null,
+          "decision_date": "2023-07-03 00:00:00",
+          "source_url": null,
+          "reranker_score": -9.042457580566406
+        },
+        {
+          "chunk_id": "WBCHCA0286892022_000",
+          "rrf_score": 0.014925373134328358,
+          "sources": [
+            "semantic"
+          ],
+          "semantic_score": 0.4424130320549011,
+          "case_id": "WBCHCA0286892022",
+          "section_type": "body",
+          "title": "WPA/14380/2022 of ALOKE KANTI GHOSH Vs UNION OF INDIA AND ORS.",
+          "court": "Calcutta High Court",
+          "year": null,
+          "case_number": null,
+          "citation": null,
+          "decision_date": "2022-09-14 00:00:00",
+          "source_url": null,
+          "reranker_score": -9.602226257324219
+        }
+      ]
+    },
+    {
+      "query": "Compensation for motor accident caused by negligent driving",
+      "keyword_candidates": 50,
+      "semantic_candidates": 50,
+      "fused_candidates": 100,
+      "reranked_candidates": 20,
+      "latency_ms": 24077.1,
+      "results": [
+        {
+          "chunk_id": "WBCHCA0031542016_000",
+          "rrf_score": 0.014705882352941176,
+          "sources": [
+            "semantic"
+          ],
+          "semantic_score": 0.39428919553756714,
+          "case_id": "WBCHCA0031542016",
+          "section_type": "body",
+          "title": "FMA/3015/2016 of SUDESHNA DEB SINGHA & ORS Vs THE NATIONAL INSURANCE COMPANY LTD. & ANR",
+          "court": "Calcutta High Court",
+          "year": null,
+          "case_number": "422 of2011",
+          "citation": null,
+          "decision_date": "2022-08-22 00:00:00",
+          "source_url": null,
+          "reranker_score": 0.9878863096237183
+        },
+        {
+          "chunk_id": "WBCHCA0292762015_000",
+          "rrf_score": 0.015384615384615385,
+          "sources": [
+            "semantic"
+          ],
+          "semantic_score": 0.41098839044570923,
+          "case_id": "WBCHCA0292762015",
+          "section_type": "paragraph",
+          "title": "FMA/3357/2015 of SANTOSH SAHA & ANR Vs MANAGING DIRECTOR, CALCUTTA STATE TRANS. CORP.",
+          "court": "Calcutta High Court",
+          "year": 2023,
+          "case_number": "153 of 2008",
+          "citation": null,
+          "decision_date": "2023-06-13 00:00:00",
+          "source_url": null,
+          "reranker_score": 0.5481067299842834
+        },
+        {
+          "chunk_id": "WBCHCA0534112019_003",
+          "rrf_score": 0.01639344262295082,
+          "sources": [
+            "keyword"
+          ],
+          "keyword_score": 4.5,
+          "case_id": "WBCHCA0534112019",
+          "section_type": "paragraph",
+          "title": "COT/124/2019 of SUDEVI  GUPTA  & ORS Vs RELIANCE GENERAL INSURANCE CO. LTD.",
+          "court": "Calcutta High Court",
+          "year": 2023,
+          "case_number": "263 of 2010",
+          "citation": null,
+          "decision_date": "2023-04-03 00:00:00",
+          "source_url": null,
+          "reranker_score": -0.2717318534851074
+        },
+        {
+          "chunk_id": "WBCHCA0342172021_003",
+          "rrf_score": 0.014492753623188406,
+          "sources": [
+            "keyword"
+          ],
+          "keyword_score": 2.9,
+          "case_id": "WBCHCA0342172021",
+          "section_type": "paragraph",
+          "title": "FMA/237/2022 of NATIONAL INS CO LTD Vs ABHIJT MAZUMDER AND ANR",
+          "court": "Calcutta High Court",
+          "year": 2023,
+          "case_number": "41 of 2016",
+          "citation": null,
+          "decision_date": "2023-12-13 00:00:00",
+          "source_url": null,
+          "reranker_score": -0.44670557975769043
+        },
+        {
+          "chunk_id": "WBCHCA0164702019_003",
+          "rrf_score": 0.014925373134328358,
+          "sources": [
+            "keyword"
+          ],
+          "keyword_score": 3.0,
+          "case_id": "WBCHCA0164702019",
+          "section_type": "paragraph",
+          "title": "CRR/989/2019 of BODHA @ RAMESH TURI & ORS Vs STATE OF WEST BENGAL",
+          "court": "Calcutta High Court",
+          "year": null,
+          "case_number": "3333/16",
+          "citation": null,
+          "decision_date": "2023-02-06 00:00:00",
+          "source_url": null,
+          "reranker_score": -0.5361508131027222
+        }
+      ]
+    },
+    {
+      "query": "Bail application in criminal proceedings",
+      "keyword_candidates": 50,
+      "semantic_candidates": 50,
+      "fused_candidates": 100,
+      "reranked_candidates": 20,
+      "latency_ms": 65031.72,
+      "results": [
+        {
+          "chunk_id": "WBCHCA0424872023_000",
+          "rrf_score": 0.015873015873015872,
+          "sources": [
+            "keyword"
+          ],
+          "keyword_score": 3.4,
+          "case_id": "WBCHCA0424872023",
+          "section_type": "body",
+          "title": "CRM (DB)/3416/2023 of CENTRAL BUREAU OF INVESTIGATION Vs AJIJUL MOLLA",
+          "court": "Calcutta High Court",
+          "year": 2025,
+          "case_number": null,
+          "citation": null,
+          "decision_date": "2025-03-03 00:00:00",
+          "source_url": null,
+          "reranker_score": 1.8597630262374878
+        },
+        {
+          "chunk_id": "WBCHCA0424962023_000",
+          "rrf_score": 0.015625,
+          "sources": [
+            "keyword"
+          ],
+          "keyword_score": 3.4,
+          "case_id": "WBCHCA0424962023",
+          "section_type": "body",
+          "title": "CRM (DB)/3422/2023 of CENTRAL BUREAU OF INVESTIGATION Vs BIKRAM MONDAL",
+          "court": "Calcutta High Court",
+          "year": 2025,
+          "case_number": null,
+          "citation": null,
+          "decision_date": "2025-03-03 00:00:00",
+          "source_url": null,
+          "reranker_score": 1.8335304260253906
+        },
+        {
+          "chunk_id": "WBCHCA0170252021_000",
+          "rrf_score": 0.015384615384615385,
+          "sources": [
+            "semantic"
+          ],
+          "semantic_score": 0.667167067527771,
+          "case_id": "WBCHCA0170252021",
+          "section_type": "body",
+          "title": "CRM/3309/2021 of MD ALIUL  ISLAM Vs STATE OF WEST BENGAL",
+          "court": "Calcutta High Court",
+          "year": 2021,
+          "case_number": null,
+          "citation": null,
+          "decision_date": "2021-09-14 00:00:00",
+          "source_url": null,
+          "reranker_score": 1.776574969291687
+        },
+        {
+          "chunk_id": "WBCHCA0265892025_001",
+          "rrf_score": 0.014925373134328358,
+          "sources": [
+            "keyword"
+          ],
+          "keyword_score": 3.3,
+          "case_id": "WBCHCA0265892025",
+          "section_type": "body",
+          "title": "CRM(M)/712/2025 of RAHAMAT GAZI Vs STATE OF WEST BENGAL",
+          "court": "Calcutta High Court",
+          "year": 2025,
+          "case_number": "494 of 2021",
+          "citation": null,
+          "decision_date": "2025-07-02 00:00:00",
+          "source_url": null,
+          "reranker_score": 1.435940146446228
+        },
+        {
+          "chunk_id": "WBCHCA0425022023_000",
+          "rrf_score": 0.015384615384615385,
+          "sources": [
+            "keyword"
+          ],
+          "keyword_score": 3.4,
+          "case_id": "WBCHCA0425022023",
+          "section_type": "body",
+          "title": "CRM (DB)/3419/2023 of CENTRAL BUREAU OF INVESTIGATION Vs PROBHAS PURUKAYASTHA @ PROBHAS PURKAIT",
+          "court": "Calcutta High Court",
+          "year": null,
+          "case_number": null,
+          "citation": null,
+          "decision_date": "2025-03-03 00:00:00",
+          "source_url": null,
+          "reranker_score": 0.692870020866394
+        }
+      ]
+    }
+  ]
+}

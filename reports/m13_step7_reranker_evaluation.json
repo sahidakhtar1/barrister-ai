@@ -1,0 +1,208 @@
+{
+  "milestone": "M13.7",
+  "model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+  "evaluation_type": "Fixed candidate pair scoring",
+  "label_source": "Provisional Gemini labels",
+  "human_verified_labels": 0,
+  "validation_pairs": 169,
+  "test_pairs": 200,
+  "standalone_cross_encoder": {
+    "threshold": -1.7537420988082886,
+    "test_metrics": {
+      "accuracy": 0.94,
+      "precision": 0.875,
+      "recall": 0.3888888888888889,
+      "f1": 0.5384615384615384,
+      "roc_auc": 0.8797313797313797,
+      "average_precision": 0.5180525588202534,
+      "confusion_matrix": [
+        [
+          181,
+          1
+        ],
+        [
+          11,
+          7
+        ]
+      ]
+    }
+  },
+  "hybrid_cross_encoder": {
+    "optimal_configuration": {
+      "cross_encoder_weight": 0.15000000000000002,
+      "hybrid_weight": 0.85,
+      "threshold": 0.7400509546105645,
+      "validation_f1": 0.8421052631578947,
+      "validation_roc_auc": 0.9113207547169812
+    },
+    "both_models_used": true,
+    "test_metrics": {
+      "accuracy": 0.885,
+      "precision": 0.42424242424242425,
+      "recall": 0.7777777777777778,
+      "f1": 0.5490196078431373,
+      "roc_auc": 0.9398656898656899,
+      "average_precision": 0.595389617449261,
+      "confusion_matrix": [
+        [
+          163,
+          19
+        ],
+        [
+          4,
+          14
+        ]
+      ]
+    }
+  },
+  "validation_experiments": [
+    {
+      "cross_encoder_weight": 0.0,
+      "hybrid_weight": 1.0,
+      "threshold": 0.8128844596372286,
+      "validation_f1": 0.7777777777777778,
+      "validation_roc_auc": 0.9106918238993711
+    },
+    {
+      "cross_encoder_weight": 0.05,
+      "hybrid_weight": 0.95,
+      "threshold": 0.7947673427616484,
+      "validation_f1": 0.7777777777777778,
+      "validation_roc_auc": 0.9113207547169812
+    },
+    {
+      "cross_encoder_weight": 0.1,
+      "hybrid_weight": 0.9,
+      "threshold": 0.7464937213488797,
+      "validation_f1": 0.8,
+      "validation_roc_auc": 0.9106918238993711
+    },
+    {
+      "cross_encoder_weight": 0.15000000000000002,
+      "hybrid_weight": 0.85,
+      "threshold": 0.7400509546105645,
+      "validation_f1": 0.8421052631578947,
+      "validation_roc_auc": 0.9113207547169812
+    },
+    {
+      "cross_encoder_weight": 0.2,
+      "hybrid_weight": 0.8,
+      "threshold": 0.7336081878722491,
+      "validation_f1": 0.8421052631578947,
+      "validation_roc_auc": 0.9106918238993711
+    },
+    {
+      "cross_encoder_weight": 0.25,
+      "hybrid_weight": 0.75,
+      "threshold": 0.7222988752593278,
+      "validation_f1": 0.8421052631578947,
+      "validation_roc_auc": 0.910062893081761
+    },
+    {
+      "cross_encoder_weight": 0.30000000000000004,
+      "hybrid_weight": 0.7,
+      "threshold": 0.7041817583837476,
+      "validation_f1": 0.8421052631578947,
+      "validation_roc_auc": 0.9106918238993711
+    },
+    {
+      "cross_encoder_weight": 0.35000000000000003,
+      "hybrid_weight": 0.6499999999999999,
+      "threshold": 0.7142798876573031,
+      "validation_f1": 0.7777777777777778,
+      "validation_roc_auc": 0.9138364779874214
+    },
+    {
+      "cross_encoder_weight": 0.4,
+      "hybrid_weight": 0.6,
+      "threshold": 0.6925676914096306,
+      "validation_f1": 0.7777777777777778,
+      "validation_roc_auc": 0.9144654088050315
+    },
+    {
+      "cross_encoder_weight": 0.45,
+      "hybrid_weight": 0.55,
+      "threshold": 0.6498304077570073,
+      "validation_f1": 0.7619047619047619,
+      "validation_roc_auc": 0.9138364779874214
+    },
+    {
+      "cross_encoder_weight": 0.5,
+      "hybrid_weight": 0.5,
+      "threshold": 0.6317132908814271,
+      "validation_f1": 0.7619047619047619,
+      "validation_roc_auc": 0.9119496855345912
+    },
+    {
+      "cross_encoder_weight": 0.55,
+      "hybrid_weight": 0.44999999999999996,
+      "threshold": 0.6135961740058469,
+      "validation_f1": 0.7272727272727273,
+      "validation_roc_auc": 0.909433962264151
+    },
+    {
+      "cross_encoder_weight": 0.6000000000000001,
+      "hybrid_weight": 0.3999999999999999,
+      "threshold": 0.6820660539657266,
+      "validation_f1": 0.75,
+      "validation_roc_auc": 0.9088050314465409
+    },
+    {
+      "cross_encoder_weight": 0.65,
+      "hybrid_weight": 0.35,
+      "threshold": 0.6756232872274113,
+      "validation_f1": 0.75,
+      "validation_roc_auc": 0.9062893081761006
+    },
+    {
+      "cross_encoder_weight": 0.7000000000000001,
+      "hybrid_weight": 0.29999999999999993,
+      "threshold": 0.669180520489096,
+      "validation_f1": 0.75,
+      "validation_roc_auc": 0.9044025157232705
+    },
+    {
+      "cross_encoder_weight": 0.75,
+      "hybrid_weight": 0.25,
+      "threshold": 0.6627377537507807,
+      "validation_f1": 0.75,
+      "validation_roc_auc": 0.9037735849056604
+    },
+    {
+      "cross_encoder_weight": 0.8,
+      "hybrid_weight": 0.19999999999999996,
+      "threshold": 0.6562949870124654,
+      "validation_f1": 0.75,
+      "validation_roc_auc": 0.9031446540880502
+    },
+    {
+      "cross_encoder_weight": 0.8500000000000001,
+      "hybrid_weight": 0.1499999999999999,
+      "threshold": 0.6498522202741501,
+      "validation_f1": 0.75,
+      "validation_roc_auc": 0.9018867924528301
+    },
+    {
+      "cross_encoder_weight": 0.9,
+      "hybrid_weight": 0.09999999999999998,
+      "threshold": 0.6434094535358348,
+      "validation_f1": 0.75,
+      "validation_roc_auc": 0.90062893081761
+    },
+    {
+      "cross_encoder_weight": 0.9500000000000001,
+      "hybrid_weight": 0.04999999999999993,
+      "threshold": 0.6369666867975194,
+      "validation_f1": 0.75,
+      "validation_roc_auc": 0.9031446540880502
+    },
+    {
+      "cross_encoder_weight": 1.0,
+      "hybrid_weight": 0.0,
+      "threshold": 0.6305239200592041,
+      "validation_f1": 0.75,
+      "validation_roc_auc": 0.9069182389937107
+    }
+  ],
+  "elapsed_seconds": 157.68
+}
