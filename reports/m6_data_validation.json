@@ -1,0 +1,85 @@
+{
+  "in_calcutta_judgments_part1.xlsx": {
+    "rows": 100000,
+    "columns": 31,
+    "unique_cases": 63309,
+    "unique_chunks": 100000,
+    "duplicate_chunk_rows": 0,
+    "duplicate_text_rows": 56,
+    "short_texts": 0,
+    "missing_fields": {
+      "case_id": 0,
+      "chunk_id": 0,
+      "text": 0,
+      "court": 1314,
+      "citation": 100000,
+      "decision_date": 629,
+      "source_url": 100000,
+      "year": 0,
+      "disposition": 740
+    },
+    "court_distribution": {
+      "Calcutta High Court": 98061,
+      "High Court of Calcutta": 625
+    },
+    "year_distribution": {
+      "1979.0": 1,
+      "1999.0": 10,
+      "2001.0": 7,
+      "2019.0": 200,
+      "2020.0": 1785,
+      "2021.0": 11833,
+      "2022.0": 27040,
+      "2023.0": 22974,
+      "2024.0": 20592,
+      "2025.0": 15558
+    }
+  },
+  "in_calcutta_judgments_part2.xlsx": {
+    "rows": 100000,
+    "columns": 31,
+    "unique_cases": 63760,
+    "unique_chunks": 100000,
+    "duplicate_chunk_rows": 0,
+    "duplicate_text_rows": 57,
+    "short_texts": 0,
+    "missing_fields": {
+      "case_id": 0,
+      "chunk_id": 0,
+      "text": 0,
+      "court": 1327,
+      "citation": 100000,
+      "decision_date": 665,
+      "source_url": 100000,
+      "year": 0,
+      "disposition": 832
+    },
+    "court_distribution": {
+      "Calcutta High Court": 97993,
+      "High Court of Calcutta": 675,
+      "High Court of Delhi": 5
+    },
+    "year_distribution": {
+      "1960": 1,
+      "1980": 1,
+      "1999": 8,
+      "2001": 9,
+      "2019": 212,
+      "2020": 1770,
+      "2021": 11290,
+      "2022": 26465,
+      "2023": 22645,
+      "2024": 22026,
+      "2025": 15573
+    }
+  },
+  "combined": {
+    "total_rows": 200000,
+    "unique_cases": 127068,
+    "unique_chunks": 200000,
+    "overlapping_case_ids": 1,
+    "overlapping_chunk_ids": 0,
+    "duplicate_chunk_rows": 0,
+    "duplicate_text_rows": 167
+  }
+}

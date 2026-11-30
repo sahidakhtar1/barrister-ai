@@ -1,0 +1,38 @@
+{
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "device": "cpu",
+  "embedding_count": 10000,
+  "embedding_dimension": 384,
+  "unique_cases": 10000,
+  "normalized": true,
+  "elapsed_seconds": 1280.95,
+  "vectors_size_mb": 14.65,
+  "semantic_test_query": "Cheque dishonour under Section 138 of Negotiable Instruments Act",
+  "semantic_test_results": [
+    {
+      "case_id": "WBCHCA0483512023",
+      "title": "CRR/3861/2023 of KOUSHIK DAS @ KAUSHIK DAS Vs AVIJIT KUMAR MONDAL",
+      "similarity": 0.4675346910953522
+    },
+    {
+      "case_id": "WBCHCA0521812012",
+      "title": "CRR/3442/2012 of TARANISEN PATRA Vs STATE OF WEST BENGAL & ANR",
+      "similarity": 0.45765262842178345
+    },
+    {
+      "case_id": "WBCHCA0061952019",
+      "title": "CRA/85/2019 of SRIKANTA DAS Vs NANIGOPAL DUTTA & ANR",
+      "similarity": 0.4494447112083435
+    },
+    {
+      "case_id": "WBCHCO0033062022",
+      "title": "EC/183/2022 of POONAWALLA FINCORP LIMITED Vs PARVATI GRANITES AND ORS.",
+      "similarity": 0.4487611651420593
+    },
+    {
+      "case_id": "WBCHCO0011912025",
+      "title": "AP-COM/256/2025 of M/S ELECTONICA FINANCE LIMITED Vs M/S G AND L PROFILE AND EQUIPMENTS P LIMITED AND ORS",
+      "similarity": 0.4462694525718689
+    }
+  ]
+}

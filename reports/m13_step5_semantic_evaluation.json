@@ -1,0 +1,32 @@
+{
+  "milestone": "M13.5",
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "embedding_dimensions": 384,
+  "similarity": "cosine",
+  "evaluation_type": "Fixed candidate pair classification",
+  "label_source": "Provisional Gemini labels",
+  "human_verified_labels": 0,
+  "validation_pairs": 169,
+  "test_pairs": 200,
+  "classification_threshold": 0.42878422141075134,
+  "threshold_selection": "Validation F1",
+  "test_metrics": {
+    "accuracy": 0.77,
+    "precision": 0.20833333333333334,
+    "recall": 0.5555555555555556,
+    "f1": 0.30303030303030304,
+    "roc_auc": 0.7735042735042736,
+    "average_precision": 0.3045466545531157,
+    "confusion_matrix": [
+      [
+        144,
+        38
+      ],
+      [
+        8,
+        10
+      ]
+    ]
+  },
+  "elapsed_seconds": 46.05
+}

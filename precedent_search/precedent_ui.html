@@ -1,0 +1,287 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barrister AI | Precedent Search</title>
+
+<style>
+* {box-sizing:border-box}
+body {
+    margin:0;
+    background:#f3f5f8;
+    color:#203047;
+    font-family:Segoe UI,Arial,sans-serif;
+}
+header {
+    background:#142538;
+    color:white;
+    padding:28px 7%;
+    border-bottom:4px solid #c5a66b;
+}
+header h1 {margin:0;font-size:30px}
+header p {color:#cbd5e1;margin-bottom:0}
+main {max-width:1100px;margin:28px auto;padding:0 20px}
+.stats {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:15px;
+}
+.card {
+    background:white;
+    border:1px solid #e0e5eb;
+    border-radius:12px;
+    padding:22px;
+    margin-bottom:18px;
+}
+.stat strong {display:block;font-size:27px}
+.stat span {font-size:13px;color:#64748b}
+textarea {
+    width:100%;
+    min-height:120px;
+    padding:16px;
+    border:1px solid #bfc9d5;
+    border-radius:8px;
+    font:inherit;
+    resize:vertical;
+}
+button {
+    background:#142538;
+    color:white;
+    padding:14px 24px;
+    border:0;
+    border-radius:7px;
+    cursor:pointer;
+    font-weight:600;
+}
+button:disabled {opacity:.5;cursor:wait}
+.actions {margin-top:15px;text-align:right}
+h2 {font-size:21px;margin-top:0}
+h3 {font-size:16px}
+p,li {line-height:1.7}
+.muted {color:#64748b;font-size:13px}
+.source {
+    border-left:3px solid #c5a66b;
+    padding:12px 18px;
+    background:#f8fafc;
+    margin-bottom:16px;
+    overflow-wrap:anywhere;
+}
+details {margin-top:12px}
+summary {cursor:pointer;font-weight:600}
+.evidence {white-space:pre-wrap;font-size:14px}
+#status {padding:15px 0}
+.error {color:#b91c1c}
+footer {text-align:center;color:#64748b;padding:25px}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Barrister AI</h1>
+<p>Intelligent Legal Precedent Search | IIT Kanpur Capstone</p>
+</header>
+
+<main>
+
+<div class="stats">
+<div class="card stat"><strong>124,511</strong><span>Case records</span></div>
+<div class="card stat"><strong>197,354</strong><span>Judgment chunks</span></div>
+<div class="card stat"><strong>10,000</strong><span>Semantic vectors</span></div>
+<div class="card stat"><strong>Gemini</strong><span>3.5 Flash-Lite</span></div>
+</div>
+
+<div class="card">
+<h2>Legal Research</h2>
+
+<p class="muted">
+PostgreSQL + Transformer Embeddings + FAISS HNSW +
+Hybrid Retrieval + RAG
+</p>
+
+<textarea id="query" maxlength="4000"
+placeholder="Enter your legal research question..."></textarea>
+
+<div class="actions">
+<button id="searchBtn" onclick="searchCases()">
+Search Precedents
+</button>
+</div>
+
+<div id="status" role="status"></div>
+</div>
+
+<div id="results"></div>
+
+</main>
+
+<footer>
+Barrister AI | Academic Research Prototype |
+Not a substitute for professional legal advice
+</footer>
+
+<script>
+const byId = id => document.getElementById(id);
+
+function node(tag,text,parent,className) {
+    const el = document.createElement(tag);
+    el.textContent = text || "";
+    if(className) el.className = className;
+    if(parent) parent.appendChild(el);
+    return el;
+}
+
+function section(title) {
+    const card = node("section","",byId("results"),"card");
+    node("h2",title,card);
+    return card;
+}
+
+function render(data) {
+
+    byId("results").replaceChildren();
+
+    if(data.status !== "success") {
+        node("p","Insufficient evidence retrieved.",byId("results"));
+        return;
+    }
+
+    const answer = data.answer;
+
+    const summary = section("AI-generated Legal Analysis");
+    node("p",answer.summary,summary);
+    node("p",
+        "Evidence assessment: " +
+        (answer.sufficient_evidence ? "Sufficient per model" : "Insufficient"),
+        summary,"muted");
+
+    const principles = section("Legal Principles");
+
+    for(const item of answer.legal_principles || []) {
+        node("p",item.principle,principles);
+        node("p","Sources: " + item.source_ids.join(", "),
+            principles,"muted");
+    }
+
+    const cases = section("Retrieved Judgments");
+
+    for(const source of data.sources || []) {
+
+        const card = node("article","","","source");
+        cases.appendChild(card);
+
+        node("h3",
+            source.source_id + " | " +
+            (source.title || source.case_id),card);
+
+        node("p",
+            "Court: " + (source.court || "Unavailable") +
+            " | Year: " + (source.year || "Unavailable"),
+            card,"muted");
+
+        node("p",
+            "Case number: " + (source.case_number || "Unavailable"),
+            card,"muted");
+
+        node("p",
+            "Citation: " + (source.citation || "Unavailable"),
+            card,"muted");
+
+        const match = (answer.relevant_cases || []).find(
+            c => c.source_id === source.source_id
+        );
+
+        node("p",match ? match.relevance :
+            "Retrieved candidate; not specifically discussed by the LLM.",
+            card);
+
+        const details = node("details","",card);
+        node("summary","View supporting judgment extract",details);
+        node("p",source.evidence,details,"evidence");
+    }
+
+    const metrics = section("AI Performance Metrics");
+
+    const p = data.performance;
+    const t = data.token_usage;
+
+    const values = [
+        "LLM: " + data.model,
+        "Retrieved cases: " + data.retrieved_cases,
+        "Retrieval time: " + (p.retrieval_ms/1000).toFixed(2) + " seconds",
+        "LLM generation: " + (p.llm_ms/1000).toFixed(2) + " seconds",
+        "Total time: " + (p.total_ms/1000).toFixed(2) + " seconds",
+        "Input tokens: " + t.input_tokens,
+        "Output tokens: " + t.output_tokens,
+        "Total tokens: " + t.total_tokens,
+        "Source reference check: " +
+            (data.validation.source_references_valid ? "PASS" : "FAIL")
+    ];
+
+    for(const value of values) node("p",value,metrics);
+
+    const limitations = section("Research Limitations");
+    const list = node("ul","",limitations);
+
+    for(const item of answer.limitations || []) {
+        node("li",item,list);
+    }
+}
+
+async function searchCases() {
+
+    const query = byId("query").value.trim();
+    if(query.length < 3) return;
+
+    const button = byId("searchBtn");
+    const status = byId("status");
+
+    button.disabled = true;
+    button.textContent = "Processing...";
+    byId("results").replaceChildren();
+    status.className = "";
+
+    const start = Date.now();
+
+    function progress() {
+        const elapsed = Math.floor((Date.now()-start)/1000);
+        status.textContent =
+            "Processing legal research request... " +
+            elapsed + " seconds elapsed. " +
+            "First search may take several minutes.";
+    }
+
+    progress();
+    const timer = setInterval(progress,1000);
+
+    try {
+        const response = await fetch("/api/precedent/search",{
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({query})
+        });
+
+        const data = await response.json();
+
+        if(!response.ok) {
+            throw new Error(data.detail || "Search failed");
+        }
+
+        render(data);
+        status.textContent = "Research completed.";
+
+    } catch(error) {
+        status.className = "error";
+        status.textContent = error.message;
+
+    } finally {
+        clearInterval(timer);
+        button.disabled = false;
+        button.textContent = "Search Precedents";
+    }
+}
+</script>
+
+</body>
+</html>
