@@ -21,7 +21,7 @@ class QueryIntentConfig(BaseModel):
     experiment_name_custom: str | None
 
     @classmethod
-    def from_yaml(cls, config_path: str, env: str = "dev") -> "ProjectConfig":
+    def from_yaml(cls, config_path: str, env: str = "dev") -> "QueryIntentConfig":
         """Load and parse configuration settings from a YAML file.
 
         :param config_path: Path to the YAML configuration file

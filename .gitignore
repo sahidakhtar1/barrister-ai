@@ -24,7 +24,7 @@ env/
 
 # Runtime outputs & large binary artifacts
 logs/
-models/
+# models/
 data/acts/pdfs/
 data/qdrant_storage/
 data/knowledge_base/generated/

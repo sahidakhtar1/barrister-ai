@@ -244,7 +244,7 @@ def train_and_evaluate(queries: list[str], labels: list[str], warm_start: bool =
         the final ``fit`` continues from whatever state CV left behind.  This is
         a lightweight way to signal "continue training" rather than "start over".
     """
-    pipeline = build_pipeline(warm_start=warm_start)
+    pipeline = build_pipeline1(warm_start=warm_start)
 
     logger.info("Running 5-fold stratified cross-validation …")
     cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
@@ -303,7 +303,7 @@ def incremental_train(
     old_lr = old_pipeline.named_steps["lr"]
 
     # Build a fresh pipeline with warm_start enabled on the LR step.
-    new_pipeline = build_pipeline(warm_start=True)
+    new_pipeline = build_pipeline1(warm_start=True)
     new_lr = new_pipeline.named_steps["lr"]
 
     # Fit the TF-IDF first so we can transfer LR weights into the new feature space.
@@ -526,10 +526,10 @@ class IntentClassifierModel:
         self.test_set_spark = self.spark.table(f"{self.config.catalog_name}.{self.config.schema_name}.test_set")
         self.test_set = self.test_set_spark.toPandas()
 
-        # self.X_train = self.train_set[self.num_features + self.cat_features]
-        # self.y_train = self.train_set[self.target]
-        # self.X_test = self.test_set[self.num_features + self.cat_features]
-        # self.y_test = self.test_set[self.target]
+        self.X_train = self.train_set["query"]
+        self.y_train = self.train_set["intent"]
+        self.X_test = self.test_set["query"]
+        self.y_test = self.test_set["intent"]
         # self.eval_data = self.test_set[self.num_features + self.cat_features + [self.target]]
 
         train_delta_table = DeltaTable.forName(self.spark, f"{self.config.catalog_name}.{self.config.schema_name}.train_set")
@@ -592,13 +592,13 @@ class IntentClassifierModel:
             print("#" * 50)
             print(f"Model Info = {self.model_info}")
             print("#" * 50)
-            eval_data = self.test_set.copy()
-            preds = self.pipeline.predict(eval_data)
+            self.eval_data = self.test_set.copy()
+            preds = self.pipeline.predict(self.eval_data)
             print("Preds type:", type(preds), "len/shape:", getattr(preds, "shape", len(preds)))
 
             result = mlflow.models.evaluate(
                 self.model_info.model_uri,
-                eval_data,
+                self.eval_data,
                 targets="intent",
                 model_type="classifier",
                 evaluators=["default"],

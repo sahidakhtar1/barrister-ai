@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import logging
 import re
+import pandas as pd
 from pathlib import Path
 from typing import Any
 
@@ -114,6 +115,7 @@ class IntentClassifier:
 
     def _load(self, path: Path) -> None:
         """Load a persisted model from *path*."""
+        print(f"Load model at {path}")
         if not path.exists():
             raise FileNotFoundError(
                 f"Trained model not found at '{path}'.  "
@@ -155,7 +157,10 @@ class IntentClassifier:
             raise RuntimeError("Classifier is not fitted yet.")
 
         processed = _preprocess(query)
-        proba = self._pipeline.predict_proba([processed])[0]
+        query_df = pd.DataFrame({
+            "query": [processed]
+        })
+        proba = self._pipeline.predict_proba(query_df)[0]
         classes: list[str] = list(self._pipeline.classes_)
 
         all_scores = {
