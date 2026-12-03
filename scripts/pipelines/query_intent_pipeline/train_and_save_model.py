@@ -746,7 +746,7 @@ if __name__ == "__main__":
     spark: DatabricksSession = DatabricksSession.builder.getOrCreate()
     # spark = DatabricksSession.builder.host("https://dbc-fd3b2617-6406.cloud.databricks.com").clusterId("9f81bfa2-dbb6-4826-aeac-248db7a7bc9f").profile("Shahid").getOrCreate()
     intent_classifier_model = IntentClassifierModel(spark=spark)
-    # intent_classifier_model.upload_data_to_databricks("data/query_intent/query_intent_training_data.csv")
+    intent_classifier_model.upload_data_to_databricks("data/query_intent/query_intent_training_data_v1.csv")
     intent_classifier_model.load_data_from_databricks()
     intent_classifier_model.train_model()
     intent_classifier_model.log_model()
