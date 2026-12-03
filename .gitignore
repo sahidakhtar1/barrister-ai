@@ -12,6 +12,7 @@ build/
 .venv/
 venv/
 env/
+.venv312/
 
 # IDE / OS
 .vscode/
@@ -23,7 +24,7 @@ env/
 
 # Runtime outputs & large binary artifacts
 logs/
-models/
+# models/
 data/acts/pdfs/
 data/qdrant_storage/
 data/knowledge_base/generated/
@@ -69,3 +70,5 @@ __pycache__/
 *.pt
 *.safetensors
 data/qdrant_storage/
+.databricks
+mlruns/
