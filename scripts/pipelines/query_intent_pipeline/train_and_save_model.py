@@ -605,6 +605,19 @@ class IntentClassifierModel:
             )
             self.metrics = result.metrics
 
+            cv_score = cross_val_score(
+                self.pipeline,
+                self.train_set[["query"]],
+                self.train_set["intent"],
+                cv=5,
+                scoring="f1_macro"
+            )
+
+            mlflow.log_metric("cv_f1_mean", cv_score.mean())
+            mlflow.log_metric("cv_f1_std", cv_score.std())
+            for i, score in enumerate(cv_score):
+                mlflow.log_metric(f"cv_f1_fold_{i+1}", score)
+
     def model_improved(self) -> bool:
         """Evaluate the model performance on the test set.
 
