@@ -46,7 +46,7 @@ from config import QueryIntentConfig, Tags
 from sklearn.compose import ColumnTransformer
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import StratifiedKFold, cross_val_score
+from sklearn.model_selection import StratifiedKFold, cross_val_score, cross_validate
 from sklearn.pipeline import Pipeline
 from sklearn.model_selection import train_test_split
 from databricks.connect import DatabricksSession
@@ -605,18 +605,39 @@ class IntentClassifierModel:
             )
             self.metrics = result.metrics
 
-            cv_score = cross_val_score(
+            cv = StratifiedKFold(
+                n_splits=5,
+                shuffle=True,
+                random_state=42
+            )
+            cv_score = cross_validate(
                 self.pipeline,
                 self.train_set[["query"]],
                 self.train_set["intent"],
-                cv=5,
-                scoring="f1_macro"
+                cv=cv,
+                scoring={
+                    "accuracy": "accuracy",
+                    "precision": "precision_macro",
+                    "recall": "recall_macro",
+                    "f1": "f1_macro"
+                }
             )
-
-            mlflow.log_metric("cv_f1_mean", cv_score.mean())
-            mlflow.log_metric("cv_f1_std", cv_score.std())
-            for i, score in enumerate(cv_score):
-                mlflow.log_metric(f"cv_f1_fold_{i+1}", score)
+            metrics = ["accuracy", "precision", "recall", "f1"]
+            for metric in metrics:
+                scores = cv_score[f"test_{metric}"]
+                print(f"\n{metric.upper()}")
+                for i, score in enumerate(scores):
+                    print(f"Fold {i+1}: {score:.5f}")
+                    mlflow.log_metric(
+                        f"cv_{metric}_fold_{i+1}",
+                        score
+                    )
+                mean_score = scores.mean()
+                std_score = scores.std()
+                print(f"Mean: {mean_score:.5f}")
+                print(f"Std:  {std_score:.5f}")
+                mlflow.log_metric(f"cv_{metric}_mean", mean_score)
+                mlflow.log_metric(f"cv_{metric}_std", std_score)
 
     def model_improved(self) -> bool:
         """Evaluate the model performance on the test set.
@@ -656,7 +677,7 @@ class IntentClassifierModel:
         logger.info(f"✅ Model registered as version {registered_model.version}.")
 
         latest_version = registered_model.version
-
+ 
         client = MlflowClient()
         client.set_registered_model_alias(
             name=self.model_name,
