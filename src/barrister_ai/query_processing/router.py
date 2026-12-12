@@ -73,29 +73,30 @@ class IntentRouter:
 
         legalWorkflow = LegalAgenticWorkflow()
         agentic_result = legalWorkflow.process_query(cleaned)
-        intent_result = agentic_result["intent_result"]
-        intent = intent_result["intent"]
+        # error_msg = agentic_result["error_msg"]
         final_result = agentic_result["final_result"]
-        print(f"intent_result type: {type(intent_result)}, value: {intent_result}")
-        print(f"final_result type: {type(final_result)}, value: {final_result}")
-        print("------Back from agentic flow ---------")
-        print(f"agentic result = {agentic_result}")
-
-        logger.info(
-            "IntentRouter: query=%r → intent=%r (confidence=%.3f, above_threshold=%s)",
-            cleaned,
-            intent,
-            intent_result.get("confidence", 0.0),
-            intent_result.get("above_threshold"),
-        )
-
-        # --- Step 3: merge classifier metadata into the final response ---
-        return {
-            **intent_result,          # query, intent, confidence, all_scores, above_threshold
-            **final_result,           # agent, answer, + agent-specific keys
-        }
-
-
+        if final_result["status"] != "failed":
+            intent_result = agentic_result["intent_result"]
+            intent = intent_result["intent"]
+            print(f"intent_result type: {type(intent_result)}, value: {intent_result}")
+            print(f"final_result type: {type(final_result)}, value: {final_result}")
+            print("------Back from agentic flow ---------")
+            print(f"agentic result = {agentic_result}")
+            logger.info(
+                        "IntentRouter: query=%r → intent=%r (confidence=%.3f, above_threshold=%s)",
+                        cleaned,
+                        intent,
+                        intent_result.get("confidence", 0.0),
+                        intent_result.get("above_threshold"),
+                    )
+             # --- Step 3: merge classifier metadata into the final response ---
+            return {
+                **intent_result,          # query, intent, confidence, all_scores, above_threshold
+                **final_result,           # agent, answer, + agent-specific keys
+            }
+        else:
+            return {**final_result}
+ 
 # ---------------------------------------------------------------------------
 # Module-level convenience singleton
 # ---------------------------------------------------------------------------

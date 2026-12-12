@@ -8,6 +8,7 @@ from barrister_ai.query_processing.classifier import IntentClassifier
 from barrister_ai.agents.summarisation_agent import SummarisationAgent
 from barrister_ai.agents.citation_agent import CitationValidationAgent
 from barrister_ai.agents.precedent_agent import PrecedentSearchAgent
+from barrister_ai.query_processing.domain_relevance_check import DomianRelevanceChecker
 
 # Define the state shape that will be passed between nodes
 # class AgentState(TypedDict):
@@ -22,20 +23,99 @@ class GraphState(TypedDict):
     rewritten_query: str
     intent_result: dict[str, Any]
     final_result: dict[str, Any]
+    validation_status: dict[str, Any]
+    domain_relevance: str
 
 MAX_RETRY: Final[int] = 2
 
 # Nodes
+INPUT_VALIDATION_NODE: Final[str] = "input_validation"
+DOMAIN_RELEVANCE_NODE: Final[str] = "domain_relevance_checker"
 QUERY_INTENT_NODE: Final[str] = "query_intent"
 QUERTY_REWRITTER_NODE: Final[str] = "query_rewriter"
 CITATION_VALIDATION_NODE: Final[str] = "citation_validation"
 CASE_SUMMARIZATION_NODE: Final[str] = "case_summarization"
 PRECEDENT_SEARCH_NODE: Final[str] = "precedent_search"
 IRRELEVANT_QUERY_NODE: Final[str] = "irrelevant_query"
+INVALID_QUERY_NODE: Final[str] = "invalid_query"
 
+from typing import TypedDict, Optional
+
+
+MAX_QUERY_LENGTH = 5000
+
+
+def input_validation(query: str = ""):
+
+    # 1. Check whether query exists
+    if not query or not query.strip():
+        return {
+            "input_valid": False,
+            "validation_error": "Please enter a legal query."
+        }
+
+    query = query.strip()
+
+    # 2. Check minimum length
+    if len(query) < 10:
+        return {
+            "input_valid": False,
+            "validation_error": "Your query is too short. Please provide more details."
+        }
+
+    # 3. Check maximum length
+    if len(query) > MAX_QUERY_LENGTH:
+        return {
+            "input_valid": False,
+            "validation_error": "Query exceeds the maximum allowed length."
+        }
+
+    # 4. Check whether input contains usable characters
+    if not any(char.isalnum() for char in query):
+        return {
+            "input_valid": False,
+            "validation_error": "Please enter a meaningful text query."
+        }
+
+    return {
+        "input_valid": True,
+        "validation_error": None,
+        "original_query": query
+    }
 
 class LegalAgenticWorkflow:
-    # --- 1. Query Intent Agent (Router Node) ---
+
+    def input_validation_node(self, state: GraphState) -> Dict[str, Any]:
+        query = state["original_query"].strip()
+        print(f"[Input_Validation] Validating query length & content...")
+        return {"validation_status": input_validation(query= query)}
+
+    # Conditional Router after Validation
+    def route_after_validation(self, state: GraphState) -> Literal["domain_relevance_checker", "invalid_query"]:
+        status = state["validation_status"]
+        if status["input_valid"]:
+            return DOMAIN_RELEVANCE_NODE
+        else:
+            return INVALID_QUERY_NODE
+
+    # --- New 2. Domain Relevance Checker Node ---
+    def domain_relevance_node(self, state: GraphState) -> Dict[str, Any]:
+        query = state["original_query"].lower()
+        print(f"[Domain_Relevance] Checking if query is related to law or legal cases...")
+        # Simple mock domain filter
+        # legal_keywords = ["court", "law", "case", "precedent", "summar", "cite", "citation", "brief", "judge", "legal", "dispute"]
+        is_relevant = DomianRelevanceChecker().check_domain_relevance(query= query)
+        return {"domain_relevance": {"relevant": is_relevant}}
+
+    # Conditional Router after Domain Check
+    def route_after_domain_check(self, state: GraphState) -> Literal["query_intent", "irrelevant_query"]:
+        status = state["domain_relevance"]
+        if status == "IN_SCOPE":
+            return QUERY_INTENT_NODE
+        else:
+            return IRRELEVANT_QUERY_NODE
+
+    # --- Query Intent Agent (Router Node) ---
     def query_intent_node(self, state: GraphState) -> Dict[str, Any]:
         query = state["original_query"].lower()
         print(f"[Query_Intent] Analyzing query: '{query}'")
@@ -90,25 +170,53 @@ class LegalAgenticWorkflow:
         result = PrecedentSearchAgent().run(state["original_query"], state["intent_result"])
         return {"final_result": result}
 
-    def query_not_relevant(state: GraphState):
+    def query_not_relevant(self, state: GraphState):
         print(f"\n[{state.get('iterations', 0)}] 🚫 IRRELEVANT QUERY DETECTED")
-        msg = "Query not relevant to the uploaded document."
-        return {"final_result": msg}
+        msg = "Query not relevant."
+        return {"final_result": {"status": "failed", "output": msg}}
+
+    def query_not_valid(self, state: GraphState) -> Dict[str, Any]:
+        print(f"\n❌ INVALID QUERY FORMAT")
+        msg = f"Invalid input format: {state.get('validation_status', {}).get('reason', 'Unknown')}"
+        return {"final_result": {"status": "failed", "output": msg}}
 
     def create_agentic_graph(self):
         # Initialize StateGraph
         workflow = StateGraph(GraphState)
 
         # Add nodes to graph
+        workflow.add_node(INPUT_VALIDATION_NODE, self.input_validation_node)
+        workflow.add_node(DOMAIN_RELEVANCE_NODE, self.domain_relevance_node)
         workflow.add_node(QUERY_INTENT_NODE, self.query_intent_node)
         workflow.add_node(QUERTY_REWRITTER_NODE, self.query_rewriter_node)
         workflow.add_node(CITATION_VALIDATION_NODE, self.citation_validation_node)
         workflow.add_node(CASE_SUMMARIZATION_NODE, self.case_summarization_node)
         workflow.add_node(PRECEDENT_SEARCH_NODE, self.precedent_search_node)
         workflow.add_node(IRRELEVANT_QUERY_NODE, self.query_not_relevant)
+        workflow.add_node(INVALID_QUERY_NODE, self.query_not_valid)
 
         # Set the starting entry point
-        workflow.add_edge(START, QUERY_INTENT_NODE)
+        workflow.add_edge(START, INPUT_VALIDATION_NODE)
+
+        # Route from Input Validation
+        workflow.add_conditional_edges(
+            INPUT_VALIDATION_NODE,
+            self.route_after_validation,
+            {
+                DOMAIN_RELEVANCE_NODE: DOMAIN_RELEVANCE_NODE,
+                "invalid_query": INVALID_QUERY_NODE
+            }
+        )
+
+        # Route from Domain Relevance Checker
+        workflow.add_conditional_edges(
+            DOMAIN_RELEVANCE_NODE,
+            self.route_after_domain_check,
+            {
+                QUERY_INTENT_NODE: QUERY_INTENT_NODE,
+                IRRELEVANT_QUERY_NODE: IRRELEVANT_QUERY_NODE
+            }
+        )
 
         # Add conditional edges from 'query_intent' based on router decisions
         workflow.add_conditional_edges(
@@ -131,6 +239,7 @@ class LegalAgenticWorkflow:
         workflow.add_edge(CASE_SUMMARIZATION_NODE, END)
         workflow.add_edge(PRECEDENT_SEARCH_NODE, END)
         workflow.add_edge(IRRELEVANT_QUERY_NODE, END)
+        workflow.add_edge(INVALID_QUERY_NODE, END)
         # Compile the workflow
         self.app = workflow.compile()
         print("---- Agentic Workflow created ---")
@@ -140,7 +249,9 @@ class LegalAgenticWorkflow:
             "rewritten_query": "",
             "original_query": query,
             "intent_result": {},
-            "final_result": {}
+            "final_result": {},
+            "validation_status": {},
+            "domain_relevance": {}
 
         }
         print("--- Starting Graph Run ---")
@@ -148,3 +259,7 @@ class LegalAgenticWorkflow:
         final_state = self.app.invoke(input_data)
         print(f"final state =  {final_state}")
         return final_state
+
+# if __name__ == "__main__":
+#     workflow = LegalAgenticWorkflow()
+#     print(workflow.process_query(query="Find case summary"))

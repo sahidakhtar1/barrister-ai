@@ -21,7 +21,7 @@ C: float = 5.0
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3] 
 MODEL_DIR = PROJECT_ROOT / "models"
-MODEL_PATH = MODEL_DIR / "domain_relelvanc.joblib"
+MODEL_PATH = MODEL_DIR / "domain_relevance.joblib"
 
 class DomainRelevanceModel:
 
