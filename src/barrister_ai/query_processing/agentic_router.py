@@ -110,9 +110,12 @@ class LegalAgenticWorkflow:
     # Conditional Router after Domain Check
     def route_after_domain_check(self, state: GraphState) -> Literal["query_intent", "irrelevant_query"]:
         status = state["domain_relevance"]
-        if status == "IN_SCOPE":
+        print(f"route_after_domain_check = {status}")
+        if status["relevant"] == "IN_SCOPE":
+            print("In scope")
             return QUERY_INTENT_NODE
         else:
+            print("out of scope")
             return IRRELEVANT_QUERY_NODE
 
     # --- Query Intent Agent (Router Node) ---
@@ -134,7 +137,7 @@ class LegalAgenticWorkflow:
         intent = state["intent_result"]
         print(f" found intent = {intent}")
         confidence = intent["confidence"]
-        if confidence > .7:
+        if confidence >= .7:
             return intent["intent"].lower()
         else:
             return "query_rewriter"
